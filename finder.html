@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en-AU" dir="ltr">
+<head>
+<meta charset="utf-8"><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Records Classification Finder</title>
+<!-- LIVE CONTENT LINK. The block below tells SharePoint which workbook holds the Finder's content.
+     Replace PASTE-DRIVE-ID-HERE with the workbook's library (drive) ID, which starts with b!
+     Replace PASTE-ITEM-ID-HERE with the workbook's file (item) ID, which starts with 01
+     Until both are replaced the page shows the sample content saved inside it.
+     Microsoft's guidance on live content and on finding these two IDs:
+     https://github.com/SharePoint/sharepoint-html/blob/main/references/live-data.md -->
+<script type="application/json" class="ka-livedata-manifest">
+[{"spItemUrl":"https://YOUR-TENANT.sharepoint.com/_api/v2.0/drives/PASTE-DRIVE-ID-HERE/items/PASTE-ITEM-ID-HERE","fileName":"Finder data.xlsx","label":"Records Classification Finder data"}]
+</script>
+<style>
+:root{
+  --bg:#f5f7fa; --surface:#ffffff; --surface-2:#eef2f6; --text:#1b2430; --muted:#556070; --line:#d5dce4;
+  --brand:#09549f; --brand-ink:#ffffff; --focus:#ffbf47;
+  --off-bg:#e6f4ea; --off-ink:#13612e; --off-line:#7cc493;
+  --sen-bg:#fff4dc; --sen-ink:#7a4a00; --sen-line:#e8b04a;
+  --pro-bg:#fde7e7; --pro-ink:#9b1c1c; --pro-line:#e48a8a;
+  --na-bg:#eceff3; --na-ink:#4a5563; --na-line:#b8c1cc;
+  --radius:12px; --shadow:0 1px 2px rgba(16,24,40,.06),0 2px 8px rgba(16,24,40,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#11161d; --surface:#18202a; --surface-2:#202a36; --text:#e7edf4; --muted:#a4b0bf; --line:#2f3b4a;
+    --brand:#5aa7f0; --brand-ink:#0b1420; --focus:#ffbf47;
+    --off-bg:#12321e; --off-ink:#9fe0b4; --off-line:#2f7a4a;
+    --sen-bg:#3a2a07; --sen-ink:#ffd27a; --sen-line:#8a6418;
+    --pro-bg:#3d1414; --pro-ink:#ffb0b0; --pro-line:#8f3434;
+    --na-bg:#262f3a; --na-ink:#c2ccd8; --na-line:#4a5666;
+    --shadow:none;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:15px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.wrap{max-width:1240px;margin-inline:auto;padding:20px 20px 40px}
+header.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between;margin-block-end:16px}
+.brand h1{font-size:22px;line-height:1.2;margin:0}
+.brand p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 10px;border-radius:999px;border:1px solid var(--sen-line);background:var(--sen-bg);color:var(--sen-ink);vertical-align:middle;margin-inline-start:8px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 14px;cursor:pointer}
+.btn:hover{border-color:var(--brand)}
+.btn.primary{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.btn.link{border:0;background:none;color:var(--brand);padding:4px 0;text-decoration:underline;cursor:pointer}
+.btn.small{padding:4px 10px;font-size:13.5px}
+.search{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
+.search label.big{display:block;font-weight:600;margin-block-end:6px}
+.search-row{display:flex;gap:8px}
+#q{flex:1;min-width:0;border:2px solid var(--line);border-radius:10px;padding:12px 14px;font-size:17px;background:var(--surface)}
+#q:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 25%,transparent)}
+.examples{display:flex;flex-wrap:wrap;gap:6px;margin-block-start:10px;align-items:center}
+.examples span{color:var(--muted);font-size:13px;margin-inline-end:2px}
+.chip{border:1px solid var(--line);background:var(--surface-2);border-radius:999px;padding:3px 11px;font-size:13px;cursor:pointer}
+.chip:hover{border-color:var(--brand)}
+.filters{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-block-start:12px;padding-block-start:12px;border-block-start:1px solid var(--line)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--surface);padding:6px 12px;cursor:pointer;border-inline-end:1px solid var(--line);font-size:14px}
+.seg button:last-child{border-inline-end:0}
+.seg button[aria-pressed="true"]{background:var(--brand);color:var(--brand-ink)}
+.filters label{font-size:14px;color:var(--muted)}
+.filters select{border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--surface);max-width:300px}
+.layout{display:grid;grid-template-columns:minmax(280px,400px) 1fr;gap:16px;margin-block-start:16px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);min-width:0}
+.results-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;border-block-end:1px solid var(--line);font-size:14px;color:var(--muted)}
+#results{list-style:none;margin:0;padding:0 6px 6px;max-height:70vh;overflow:auto}
+#results li button{display:block;width:100%;text-align:start;border:1px solid transparent;background:none;border-radius:10px;padding:10px 10px;cursor:pointer;margin-block-start:2px}
+#results li button:hover{background:var(--surface-2)}
+#results li button[aria-current="true"]{background:var(--surface-2);border-color:var(--brand)}
+.grp-h{position:sticky;inset-block-start:0;z-index:1;background:var(--surface);color:var(--muted);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:10px 10px 5px;border-block-end:1px solid var(--line)}
+.also-h{margin-block-start:8px;padding:10px 10px 5px;border-block-start:1px solid var(--line);color:var(--muted);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.list-note{padding:10px;color:var(--muted);font-size:13px}
+.r-title{font-weight:600;display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+.r-path{font-size:12.5px;color:var(--muted);margin-block-start:2px}
+.r-snip{font-size:13px;color:var(--muted);margin-block-start:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+mark{background:color-mix(in srgb,var(--focus) 45%,transparent);color:inherit;border-radius:3px;padding:0 1px}
+.badge{flex:none;display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.03em;padding:2px 8px;border-radius:6px;border:1px solid}
+.b-OFFICIAL{background:var(--off-bg);color:var(--off-ink);border-color:var(--off-line)}
+.b-SENSITIVE{background:var(--sen-bg);color:var(--sen-ink);border-color:var(--sen-line)}
+.b-PROTECTED{background:var(--pro-bg);color:var(--pro-ink);border-color:var(--pro-line)}
+.b-NA{background:var(--na-bg);color:var(--na-ink);border-color:var(--na-line)}
+.tag{flex:none;display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.03em;padding:1px 8px;border-radius:6px;border:1px solid var(--sen-line);background:var(--sen-bg);color:var(--sen-ink)}
+.empty{padding:24px 16px;color:var(--muted);text-align:center}
+#detail{padding:20px 22px;min-height:300px}
+#detail:focus{outline:none}
+.crumbs{font-size:13px;color:var(--muted);margin-block-end:4px}
+.crumbs button{font-size:13px}
+#detail h2{margin:0 0 14px;font-size:22px;line-height:1.25}
+#detail h2 .tag{vertical-align:middle;margin-inline-start:6px}
+.note-line{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin:0 0 12px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-block-end:18px}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--surface)}
+.card h3{margin:0 0 6px;font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.class-card{border-width:2px}
+.class-card.c-OFFICIAL{background:var(--off-bg);border-color:var(--off-line);color:var(--off-ink)}
+.class-card.c-SENSITIVE{background:var(--sen-bg);border-color:var(--sen-line);color:var(--sen-ink)}
+.class-card.c-PROTECTED{background:var(--pro-bg);border-color:var(--pro-line);color:var(--pro-ink)}
+.class-card.c-NA{background:var(--na-bg);border-color:var(--na-line);color:var(--na-ink)}
+.class-card h3{color:inherit;opacity:.85}
+.class-big{font-size:26px;font-weight:800;letter-spacing:.02em;line-height:1.1}
+.class-sub{font-size:13.5px;margin-block-start:6px}
+.ret-big{font-size:18px;font-weight:700;line-height:1.3}
+.meta{font-size:13px;color:var(--muted);margin-block-start:6px}
+section.block{margin-block-end:18px}
+section.block>h3{font-size:16px;margin:0 0 8px}
+.prose p{margin:0 0 8px}
+.prose ul,.prose ol{margin:0 0 10px;padding-inline-start:22px}
+.prose li{margin-block-end:2px}
+.callout{border-inline-start:4px solid var(--sen-line);background:var(--surface-2);border-radius:8px;padding:12px 14px}
+.callout p:last-child,.callout ul:last-child{margin-block-end:0}
+.check{border:1px solid var(--line);border-radius:10px;background:var(--surface-2)}
+.check>summary{cursor:pointer;padding:12px 14px;border-radius:10px}
+.check-t{font-weight:600}
+.check-s{display:block;color:var(--muted);font-size:13.5px;margin-block-start:2px}
+.check fieldset{border:0;margin:0;padding:0 14px}
+.check label{display:flex;gap:8px;align-items:flex-start;padding:5px 0;cursor:pointer}
+.check input{margin-block-start:4px;inline-size:16px;block-size:16px;flex:none}
+.check .grp{font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-block:8px 2px}
+#checkOut{margin:10px 14px 14px;border-radius:8px;padding:12px 14px;border:2px solid var(--line);background:var(--surface)}
+#checkOut strong.cls{font-size:17px}
+.related{display:flex;flex-wrap:wrap;gap:6px}
+.related button{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:5px 10px;cursor:pointer;font-size:13.5px;display:inline-flex;gap:6px;align-items:center;text-align:start}
+.related button:hover{border-color:var(--brand)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-block-start:6px}
+.fn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.fn-grid button{text-align:start;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:12px;cursor:pointer}
+.fn-grid button:hover{border-color:var(--brand);background:var(--surface-2)}
+.fn-grid b{display:block}
+.fn-grid small{color:var(--muted)}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-block:10px 18px}
+.legend .card p{margin:6px 0 0;font-size:13.5px}
+.contact{margin-block-start:20px;border:1px solid var(--line);border-inline-start:4px solid var(--brand);border-radius:8px;background:var(--surface-2);padding:14px 16px}
+.contact h3{margin:0 0 6px;font-size:16px}
+.contact p{margin:0 0 8px}
+.email-row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.contact .email-row{margin:0}
+.email{font-weight:600;overflow-wrap:anywhere}
+.faq{margin-block-start:14px}
+.faq details{border-block-end:1px solid var(--line)}
+.faq details:first-child{border-block-start:1px solid var(--line)}
+.faq summary{cursor:pointer;font-weight:600;padding:12px 4px}
+.faq summary:hover{color:var(--brand)}
+.faq .prose{padding:0 4px 10px}
+.cmp-top{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin-block-end:6px}
+.cmp-top h2{margin:0}
+.cmp-wrap{overflow-x:auto;margin-block-start:12px}
+table.cmp{border-collapse:collapse;inline-size:100%;min-inline-size:calc(var(--n,2)*220px);table-layout:fixed}
+.cmp th,.cmp td{text-align:start;vertical-align:top;padding:10px 12px;border-block-end:1px solid var(--line)}
+.cmp thead th{font-size:15.5px;line-height:1.3}
+.cmp thead th .btn{font-weight:400}
+.cmp td+td,.cmp thead th+th{border-inline-start:1px solid var(--line)}
+.cmp .cmp-h{background:var(--surface-2);color:var(--muted);font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;padding:6px 12px}
+.cmp .cmp-h .tag{text-transform:none;letter-spacing:0;margin-inline-start:8px}
+.cmp .ret-big{font-size:16px}
+.cmp .cmp-path{font-size:12.5px;font-weight:400;color:var(--muted);margin-block:2px 6px}
+.foot{margin-block-start:18px;font-size:12.5px;color:var(--muted)}
+.foot p{margin:0 0 4px}
+.foot .credit{margin-block-start:10px}
+.foot .credit a{color:inherit;text-decoration:underline}
+.datasrc summary{cursor:pointer;inline-size:fit-content}
+.datasrc-body{margin-block-start:8px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);max-inline-size:780px;font-size:13.5px;color:var(--text)}
+.datasrc-body p{margin:0 0 8px}
+.sr{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.back,.narrow-only{display:none}
+@media (max-width:820px){
+  .layout{grid-template-columns:1fr}
+  #results{max-height:none}
+  #app.showing-detail .list-panel{display:none}
+  #app:not(.showing-detail) .detail-panel{display:none}
+  .back{display:inline-block;margin-block-end:10px}
+  .narrow-only:not([hidden]){display:inline-block;flex:none}
+  table.cmp{min-inline-size:calc(var(--n,2)*160px)}
+  .cmp th,.cmp td{padding:8px}
+  #detail{padding:16px 14px}
+  .seg{flex-wrap:wrap;max-inline-size:100%}
+  .seg button{padding:6px 9px;font-size:13px}
+}
+@media print{
+  header.top .btn,.search,.list-panel,.actions,.check,.back,.foot,.note-line .btn{display:none!important}
+  .layout{display:block}
+  .panel{border:0;box-shadow:none}
+}
+</style>
+</head>
+<body>
+<div id="app"><div class="wrap"><h1>Records Classification Finder</h1><p>Find your type of record to see its security classification and how long to keep it.</p><p>Loading the Finder...</p></div></div>
+<script type="application/json" id="finder-snapshot">{"built":"","rows":[{"id":"RCF-001","fn":"Governance","term":"Meetings","title":"Meetings \u2013 Routine","scope":"Records of routine internal meetings.\n\nThis includes:\n\u2022 agendas\n\u2022 minutes\n\u2022 action lists.","base":"OFFICIAL","exc":"Raise to SENSITIVE if the minutes record personal information or confidential discussion.","ret":"Example: 2 years after last action","da":"Example only","sched":"Your general schedule","kw":"team meeting; minutes; agenda; action items","status":"Draft"},{"id":"RCF-002","fn":"Governance","term":"Meetings","title":"Meetings \u2013 Significant","scope":"Records of meetings of boards and senior decision-making bodies.\n\nThis includes:\n\u2022 agendas and papers\n\u2022 signed minutes\n\u2022 decisions and resolutions.","base":"SENSITIVE","exc":"Use OFFICIAL for the final minutes if the body has approved them for wider access.","ret":"Example: PERMANENT","da":"Example only","sched":"Your general schedule","kw":"board minutes; committee papers; resolutions; executive meeting","status":"Draft"},{"id":"RCF-003","fn":"Governance","term":"Policy","title":"Policy development","scope":"Records of developing and approving policies and procedures.","base":"OFFICIAL","exc":"Raise to SENSITIVE while a draft contains unreleased positions or legal advice.","ret":"Example: 7 years after the policy is superseded","da":"Example only","sched":"Your general schedule","kw":"policy; procedure; standard; guideline; draft policy","status":"Draft"},{"id":"RCF-004","fn":"People","term":"Recruitment","title":"Recruitment and selection","scope":"Records of filling a vacancy.\n\nThis includes:\n\u2022 applications\n\u2022 selection reports\n\u2022 referee checks.","base":"SENSITIVE","exc":"","ret":"Example: 2 years after the appointment is finalised","da":"Example only","sched":"Your general schedule","kw":"job application; resume; CV; interview; selection panel; referee","status":"Draft"},{"id":"RCF-005","fn":"People","term":"Employee records","title":"Personnel file","scope":"Records of an individual's employment history.","base":"SENSITIVE","exc":"Raise to PROTECTED if the file holds information that could put someone's safety at risk.","ret":"Example: 80 years after date of birth","da":"Example only","sched":"Your general schedule","kw":"personnel file; employee history; leave; performance","status":"Draft"},{"id":"RCF-006","fn":"Finance","term":"Procurement","title":"Contracts and agreements","scope":"Signed contracts and agreements, with variations and correspondence.","base":"SENSITIVE","exc":"Use OFFICIAL once the contract details have been published.","ret":"Example: 7 years after expiry or termination","da":"Example only","sched":"Your general schedule","kw":"contract; agreement; tender; supplier; variation; MOU","status":"Draft"},{"id":"RCF-007","fn":"Finance","term":"Accounting","title":"Invoices and payments","scope":"Records of paying and receiving money.","base":"OFFICIAL","exc":"Raise to SENSITIVE if the record shows personal bank or payment details.","ret":"Example: 7 years after the financial year","da":"Example only","sched":"Your general schedule","kw":"invoice; receipt; payment; purchase order; expense claim","status":"Draft"},{"id":"RCF-008","fn":"Communications","term":"Media","title":"Media releases","scope":"Final, published media releases and statements.","base":"OFFICIAL","exc":"Raise to SENSITIVE for drafts that have not been approved for release.","ret":"Example: PERMANENT","da":"Example only","sched":"Your general schedule","kw":"media release; press statement; announcement","status":"Draft"},{"id":"RCF-009","fn":"Communications","term":"Complaints","title":"Complaints handling","scope":"Records of receiving, assessing and responding to complaints.","base":"SENSITIVE","exc":"Raise to PROTECTED for whistleblower or public interest disclosures.","ret":"","da":"","sched":"","kw":"complaint; feedback; grievance; disclosure","status":"New \u2013 for review"},{"id":"RCF-010","fn":"Executive","term":"Cabinet","title":"Cabinet submissions","scope":"Submissions and briefing material prepared for Cabinet.","base":"PROTECTED","exc":"","ret":"Example: PERMANENT","da":"Example only","sched":"Your general schedule","kw":"Cabinet submission; Cabinet brief; CBRC","status":"Draft"}],"check":[{"effect":"Raise to SENSITIVE","label":"","text":"Personal information about identifiable people (for example contact details, health, employment or financial details)"},{"effect":"Raise to SENSITIVE","label":"","text":"Legal advice or commercially sensitive information"},{"effect":"Raise to PROTECTED","label":"","text":"Information whose unauthorised release could put someone's safety at serious risk"},{"effect":"Raise to PROTECTED","label":"","text":"Cabinet material that has not been publicly released"},{"effect":"May allow lower","label":"Approved for wider access","text":"The final document has been formally approved for publication or general use and no sensitive information remains."},{"effect":"May allow lower","label":"Personal information removed","text":"Identifying details have been removed so individuals cannot reasonably be identified."}],"faq":[{"q":"How do I find the right record type?","a":"Search for what your record is about, such as \"board minutes\" or \"job application\".\n\nYou can also select **Browse all** or filter by business function or classification."},{"q":"Do I always use the baseline classification?","a":"No. The baseline is your starting point. Check **When the classification may change** and use the **Content check** to decide."},{"q":"Can I delete a record once its retention period ends?","a":"**No.** Records must go through your organisation's formal disposal process first.\n\n1. Check the records are no longer needed.\n2. Get approval.\n3. Wait for instructions."},{"q":"What if I can't find a match?","a":"Try different words or remove a filter. If you still can't find one, contact [your team] at [team email]."}],"text":{"Status badge":"Sample","Subtitle":"Find your type of record to see its security classification and how long to keep it.","Search prompt":"What is your document or record about?","Example searches":"board minutes; job application; contract; complaint; invoice; media release","Home introduction":"Search above, or pick a business function to see its record types. Each one shows the baseline security classification, when it may change, and how long to keep it.","OFFICIAL meaning":"Routine government information. Little or no impact if accessed or shared without permission.","SENSITIVE meaning":"Could cause a moderate level of harm if accessed or shared without permission.","PROTECTED meaning":"Could cause serious harm if accessed or shared without permission.","Content check heading":"Content check: does your document contain any of these?","Content check note":"This check is a guide only. If you're unsure, choose the higher classification and contact [your team].","Content check starts open":"No","Not sure heading":"Not sure? Ask our team","Not sure text":"Unsure how to classify your document? Contact [your team]. We can help you choose the right classification and understand your records management obligations.","Contact team":"[your team]","Contact email":"team@example.gov.au","FAQ introduction":"The Records Classification Finder helps you identify the right record type, understand its usual security classification and find out how long it needs to be kept.\n\nIf you're unsure, contact **[your team]** at team@example.gov.au.","Footer note":"Sample content only. Retention periods shown are examples, not real disposal authorisations. Classifications are a baseline: the content of each document decides its final label."}}</script>
+<!-- CREDIT LINE shown at the very bottom of the page. Edit or empty the text to change or remove it. -->
+<script type="application/json" id="finder-credit">{"text":"Based on the Records Classification Finder by Lucien McKnight, DLGWV, Queensland Government"}</script>
+<script>
+(function(){
+"use strict";
+var APP=document.getElementById("app");
+var LABELS=["OFFICIAL","SENSITIVE","PROTECTED"];
+var RANK={"":0,OFFICIAL:1,SENSITIVE:2,PROTECTED:3};
+var CODE={OFFICIAL:"off",SENSITIVE:"sen",PROTECTED:"pro"};
+var MAXLIST=1000;
+
+/* ---------- small helpers ---------- */
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];});}
+function clean(s){return String(s==null?"":s).replace(/\r\n?/g,"\n").replace(/\u00a0/g," ").replace(/[ \t]+\n/g,"\n").trim();}
+function flat(s){return String(s==null?"":s).replace(/\s+/g," ").trim();}
+function hkey(s){return String(s==null?"":s).toLowerCase().replace(/[^a-z0-9]+/g,"");}
+function norm(s){return String(s||"").toLowerCase().replace(/[\u2018\u2019]/g,"'").replace(/[^a-z0-9' ]+/g," ").replace(/\s+/g," ").trim();}
+function stem(w){ if(w.length>4&&/ies$/.test(w)) return w.slice(0,-3)+"y"; if(w.length>4&&/(ches|shes|sses|xes)$/.test(w)) return w.slice(0,-2); if(w.length>3&&/s$/.test(w)&&!/ss$/.test(w)) return w.slice(0,-1); return w; }
+function words(s){var n=norm(s); return n?n.split(" "):[];}
+function wide(){return (window.innerWidth||1200)>820;}
+function plural(n,w){return n+" "+w+(n===1?"":"s");}
+
+/* ---------- reading the workbook (SharePoint live data) ---------- */
+function sniff(text){
+  var line=String(text).split(/\r?\n/,1)[0]||"", best=",", bestN=0, inQ=false, n={",":0,"\t":0,";":0,"|":0}, i, c;
+  for(i=0;i<line.length;i++){ c=line.charAt(i); if(c==="\""){inQ=!inQ;} else if(!inQ&&n[c]!=null){n[c]++;} }
+  for(c in n){ if(n.hasOwnProperty(c)&&n[c]>bestN){best=c;bestN=n[c];} }
+  return best;
+}
+function parseCsv(text,delim){
+  var rows=[], row=[], f="", i=0, q=false, c, len;
+  text=String(text); len=text.length;
+  while(i<len){
+    c=text.charAt(i);
+    if(q){
+      if(c==="\""){ if(text.charAt(i+1)==="\""){ f+="\""; i+=2; continue; } q=false; i++; continue; }
+      f+=c; i++; continue;
+    }
+    if(c==="\""&&f===""){ q=true; i++; continue; }
+    if(c===delim){ row.push(f); f=""; i++; continue; }
+    if(c==="\r"||c==="\n"){ if(c==="\r"&&text.charAt(i+1)==="\n"){ i++; } row.push(f); rows.push(row); row=[]; f=""; i++; continue; }
+    f+=c; i++;
+  }
+  if(f!==""||row.length){ row.push(f); rows.push(row); }
+  return rows;
+}
+function splitSheets(content){
+  var out=[], re=/<sheet name="[^"]*">([\s\S]*?)<\/sheet>/g, m;
+  content=String(content).replace(/^\ufeff/,"");
+  if(content.indexOf("&amp;")>=0&&content.indexOf(" & ")<0){
+    /* the sheets arrived with markup characters encoded: turn them back into plain text */
+    content=content.replace(/&(?:(amp|lt|gt|quot|apos|nbsp)|#(\d{1,6})|#x([0-9a-fA-F]{1,5}));/g,function(m,k,d,h){
+      var n=k?0:parseInt(d||h,d?10:16);
+      if(k){ return {amp:"&",lt:"<",gt:">",quot:"\"",apos:"'",nbsp:" "}[k]; }
+      return n>0&&n<1114112?String.fromCodePoint(n):m;
+    });
+  }
+  while((m=re.exec(content))){ out.push(m[1].replace(/^\r?\n/,"").replace(/\r?\n[ \t]*$/,"")); }
+  if(!out.length&&content.replace(/\s+/g,"")){ out.push(content); }
+  return out;
+}
+var COLS={
+  finder:{need:["title","fn"],map:{
+    id:["id","reference","entryid","authoritativeentryid"],
+    title:["recordtype","findertitle","recordtypename","title"],
+    fn:["businessfunction","function","businessarea"],
+    term:["classificationterm","term"],
+    scope:["scopenotes","scope","whatthisrecordtypecovers"],
+    base:["baselineclassification","baseline","classification"],
+    exc:["whentheclassificationmaychange","classificationexceptionsusecasechanges","classificationexceptions","exceptions"],
+    ret:["retentionperiodandtrigger","retentionperiod","retention","howlongtokeepit"],
+    da:["disposalauthorisation","disposalauthorization"],
+    sched:["retentionschedule","schedule"],
+    kw:["searchkeywords","keywords"],
+    status:["status"],
+    show:["showinfinder","show"]}},
+  check:{need:["effect","text"],map:{effect:["effect"],label:["shortlabel","label"],text:["whatthedocumentcontains","prompt","text"]}},
+  faq:{need:["q","a"],map:{q:["question"],a:["answer"]}},
+  text:{need:["item","text"],map:{item:["item"],text:["text"]}}
+};
+function locate(rows,spec){
+  var lim=Math.min(rows.length,15), r, hdr, idx, k, a, j, ok;
+  for(r=0;r<lim;r++){
+    hdr=rows[r].map(hkey); idx={}; ok=true;
+    for(k in spec.map){ if(spec.map.hasOwnProperty(k)){
+      for(a=0;a<spec.map[k].length;a++){ j=hdr.indexOf(spec.map[k][a]); if(j>=0){ idx[k]=j; break; } }
+    } }
+    for(a=0;a<spec.need.length;a++){ if(idx[spec.need[a]]==null){ ok=false; } }
+    if(ok){ return {at:r,idx:idx}; }
+  }
+  return null;
+}
+function cell(r,j){return j==null?"":clean(r[j]);}
+function toCheck(effect,label,text){
+  var kind="", level="";
+  text=flat(text); if(!text){ return null; }
+  if(/lower|reduce|downgrade/i.test(effect)){ kind="lower"; }
+  else if(/protected/i.test(effect)){ kind="raise"; level="PROTECTED"; }
+  else if(/sensitive/i.test(effect)){ kind="raise"; level="SENSITIVE"; }
+  if(!kind){ return null; }
+  return {kind:kind,level:level,label:flat(label),text:text};
+}
+function finderRows(rows,loc){
+  var out=[], x=loc.idx, kept=0, incomplete=0, badBase=0, i, r, title, fn, b;
+  for(i=loc.at+1;i<rows.length;i++){
+    r=rows[i];
+    if(!r.join("").replace(/\s+/g,"")){ continue; }
+    title=flat(cell(r,x.title)); fn=flat(cell(r,x.fn));
+    if(!title||!fn){ incomplete++; continue; }
+    b=flat(cell(r,x.base)).toUpperCase();
+    if(b&&LABELS.indexOf(b)<0){ badBase++; b=""; }
+    kept++;
+    if(/^(no|n|false|0|hide|hidden)$/i.test(flat(cell(r,x.show)))){ continue; }
+    out.push({id:flat(cell(r,x.id)),title:title,fn:fn,term:flat(cell(r,x.term)),scope:cell(r,x.scope),base:b,exc:cell(r,x.exc),
+      ret:cell(r,x.ret),da:flat(cell(r,x.da)).replace(/^(\d+)\.0$/,"$1"),sched:flat(cell(r,x.sched)),kw:flat(cell(r,x.kw)),status:flat(cell(r,x.status))});
+  }
+  return {rows:out,ok:out.length>0&&incomplete<=Math.max(5,kept*0.5)&&badBase<=Math.max(3,kept*0.2)};
+}
+function mendRows(rows,at){
+  /* Repairs a sheet where a line break inside a cell was written as a new line: pieces are joined until the row is as long as the heading row */
+  var H=rows[at].length, full=0, part=0, out, cur, nx, i, j;
+  for(i=at+1;i<rows.length;i++){ if(rows[i].length===H){ full++; } else if(rows[i].length<H){ part++; } }
+  if(!part||full<(full+part)*0.5){ return rows; }
+  out=rows.slice(0,at+1);
+  for(i=at+1;i<rows.length;i++){
+    cur=rows[i].slice();
+    while(cur.length<H&&i+1<rows.length){ nx=rows[++i]; cur[cur.length-1]+="\n"+String(nx[0]==null?"":nx[0]); for(j=1;j<nx.length;j++){ cur.push(nx[j]); } }
+    if(cur.length!==H){ return rows; }
+    out.push(cur);
+  }
+  return out;
+}
+function readTable(rows){
+  var loc, t, t2, m, list=[], map={}, found=0, orphans=0, i, r, q, a, c, k;
+  while(rows.length&&!rows[rows.length-1].join("").replace(/\s+/g,"")){ rows.pop(); }
+  if((loc=locate(rows,COLS.finder))){
+    m=mendRows(rows,loc.at);
+    t=finderRows(m,loc);
+    if(!t.ok&&m!==rows){ t2=finderRows(rows,loc); if(t2.ok){ t=t2; } }
+    return {type:"finder",ok:t.ok,rows:t.rows};
+  }
+  if((loc=locate(rows,COLS.check))){
+    for(i=loc.at+1;i<rows.length;i++){ r=rows[i]; c=toCheck(cell(r,loc.idx.effect),cell(r,loc.idx.label),cell(r,loc.idx.text)); if(c){ list.push(c); } }
+    return {type:"check",ok:list.length>0,rows:list};
+  }
+  if((loc=locate(rows,COLS.faq))){
+    for(i=loc.at+1;i<rows.length;i++){ r=rows[i]; q=flat(cell(r,loc.idx.q)); a=cell(r,loc.idx.a); if(q&&a){ list.push({q:q,a:a}); } else if(q||a){ orphans++; } }
+    return {type:"faq",ok:list.length>0&&orphans<=list.length*0.5,rows:list};
+  }
+  if((loc=locate(rows,COLS.text))){
+    for(i=loc.at+1;i<rows.length;i++){ r=rows[i]; k=hkey(cell(r,loc.idx.item)); if(k){ map[k]=cell(r,loc.idx.text); found++; } }
+    return {type:"text",ok:found>0,map:map};
+  }
+  return null;
+}
+function readLive(){
+  var man=document.querySelector("script.ka-livedata-manifest");
+  var unlinked=!!man&&/PASTE-/.test(man.textContent||"");
+  var res=null, keys, entry=null, i, r, out, tables=[], j;
+  try{ res=window.__LD_RESULTS__; }catch(e1){ res=null; }
+  keys=res&&typeof res==="object"?Object.keys(res):[];
+  for(i=0;i<keys.length;i++){ r=res[keys[i]]; if(r&&typeof r==="object"){ if(!entry){ entry=r; } if(typeof r.content==="string"&&r.content){ entry=r; break; } } }
+  if(!entry){ return {why:unlinked?"unlinked":"absent"}; }
+  out={file:String((entry.metadata&&entry.metadata.fileName)||""),warn:String(entry.warning||"")};
+  if(typeof entry.content!=="string"||!entry.content){
+    out.why=unlinked?"unlinked":"error"; out.code=String(entry.errorCode||""); out.msg=String(entry.error||""); return out;
+  }
+  try{
+    if(entry.format==="rows"){ j=JSON.parse(entry.content); tables.push([j.headers||[]].concat(j.rows||[])); }
+    else{ splitSheets(entry.content).forEach(function(t){ if(!/^\s*\(empty sheet\)\s*$/.test(t)){ tables.push(parseCsv(t,sniff(t))); } }); }
+  }catch(e2){ tables=[]; }
+  tables.forEach(function(rows){ var t=null; try{ t=readTable(rows); }catch(e3){ t=null; } if(t&&t.ok&&!out[t.type]){ out[t.type]=t; } });
+  if(!out.finder){ out.why="layout"; }
+  return out;
+}
+
+/* ---------- content: live workbook first, saved copy as the fallback ---------- */
+var SNAP={built:"",rows:[],check:[],faq:[],text:{}};
+try{ SNAP=JSON.parse($("finder-snapshot").textContent)||SNAP; }catch(e0){}
+var CREDIT=null; try{ CREDIT=JSON.parse($("finder-credit").textContent)||null; }catch(e9){ CREDIT=null; }
+var LIVE=readLive();
+var SRC={live:!!LIVE.finder,why:LIVE.why||"",code:LIVE.code||"",msg:LIVE.msg||"",file:LIVE.file||"",warn:LIVE.warn||"",parts:{check:false,faq:false,text:false}};
+function keep(liveT,snapT){ return (liveT&&snapT&&liveT.indexOf("\n")<0&&snapT.indexOf("\n")>=0&&flat(liveT)===flat(snapT))?snapT:liveT; }
+function snapChecks(){ var l=[]; (SNAP.check||[]).forEach(function(c){ var x=toCheck(c.effect,c.label,c.text); if(x){ l.push(x); } }); return l; }
+function snapFaqs(){ var l=[]; (SNAP.faq||[]).forEach(function(f){ if(f&&f.q&&f.a){ l.push({q:String(f.q),a:String(f.a)}); } }); return l; }
+var ROWS, CHECKS, FAQ, TMAP=null;
+(function(){
+  var sr={}, sf={};
+  if(!SRC.live){ ROWS=SNAP.rows||[]; CHECKS=snapChecks(); FAQ=snapFaqs(); return; }
+  (SNAP.rows||[]).forEach(function(r){ if(r.id){ sr[r.id]=r; } });
+  (SNAP.faq||[]).forEach(function(f){ sf[hkey(f.q)]=f; });
+  ROWS=LIVE.finder.rows;
+  ROWS.forEach(function(r){ var s=sr[r.id]; if(s){ r.scope=keep(r.scope,s.scope); r.exc=keep(r.exc,s.exc); } });
+  SRC.parts.check=!!LIVE.check; SRC.parts.faq=!!LIVE.faq; SRC.parts.text=!!LIVE.text;
+  CHECKS=LIVE.check?LIVE.check.rows:snapChecks();
+  FAQ=LIVE.faq?LIVE.faq.rows.map(function(f){ var s=sf[hkey(f.q)]; return {q:f.q,a:s?keep(f.a,String(s.a)):f.a}; }):snapFaqs();
+  TMAP=LIVE.text?LIVE.text.map:null;
+})();
+CHECKS.forEach(function(c,i){ c.i=i; });
+function tx(name){
+  var d=SNAP.text&&SNAP.text[name]!=null?String(SNAP.text[name]):"", k=hkey(name);
+  if(TMAP&&Object.prototype.hasOwnProperty.call(TMAP,k)){ return keep(TMAP[k],d); }
+  return d;
+}
+var T={
+  pill:flat(tx("Status badge")), subtitle:flat(tx("Subtitle")), prompt:flat(tx("Search prompt"))||"What is your document or record about?",
+  examples:tx("Example searches").split(/[;\n]/).map(flat).filter(Boolean), intro:flat(tx("Home introduction")),
+  meaning:{OFFICIAL:flat(tx("OFFICIAL meaning")),SENSITIVE:flat(tx("SENSITIVE meaning")),PROTECTED:flat(tx("PROTECTED meaning"))},
+  checkhead:flat(tx("Content check heading"))||"Content check", checknote:flat(tx("Content check note")),
+  checkopen:/^(y|yes|true|open)$/i.test(flat(tx("Content check starts open"))),
+  nsHead:flat(tx("Not sure heading")), nsText:flat(tx("Not sure text")),
+  team:flat(tx("Contact team"))||"Information and Data Governance team", email:flat(tx("Contact email")),
+  faqIntro:tx("FAQ introduction"), footer:flat(tx("Footer note"))
+};
+
+/* ---------- search index ---------- */
+var SYN={
+  "contract":["agreement","contracts","procurement"],"contracts":["agreement","contract"],"agreement":["contract"],
+  "hr":["workforce","personnel"],"staff":["personnel","workforce","employee"],"employee":["personnel","workforce","staff"],
+  "job":["recruitment","position"],"jobs":["recruitment","position"],"hiring":["recruitment"],"cv":["recruitment"],"resume":["recruitment"],
+  "applicant":["recruitment","application"],"pd":["position","description"],"tor":["terms","reference"],
+  "mou":["memoranda","understanding","agreement"],"invoice":["payments","accounts"],"invoices":["payments","accounts"],
+  "budget":["budgeting"],"injury":["incidents","compensation","rehabilitation","safety"],"whs":["health","safety"],
+  "foi":["rti"],"minutes":["meetings","agendas"],"agenda":["meetings","minutes"],
+  "leave":["personnel"],"payroll":["personnel","payments"],"tender":["procurement"],"lease":["leasing"],"cabinet":["cabinet"],
+  "media":["media","releases"],"policy":["policy"],"sop":["procedure"],"breach":["breaches"],"audit":["audits"],
+  "council":["local","government"],"councils":["local","government"],"licence":["licences","permits"],"license":["licences","licence","permits"],
+  "dam":["dams","referable"],"dams":["dam","referable"],"bore":["driller","drilling"],"pin":["penalty","infringement"],"pins":["penalty","infringement"],
+  "pid":["disclosure","whistleblower"],"whistleblower":["disclosure","pid"],"oia":["councillor","conduct","assessor"],"mayor":["councillor"],
+  "election":["elections","ballot"],"grant":["grants","funding"],"grants":["grant","funding"],
+  "speech":["speaking","presentation"],"speeches":["speaking","presentation"],"email":["correspondence"],"emails":["correspondence"],"letter":["correspondence"],"letters":["correspondence"]
+};
+var STOP={"the":1,"a":1,"an":1,"of":1,"and":1,"or":1,"for":1,"to":1,"in":1,"on":1,"my":1,"is":1,"about":1,"with":1,"i":1,"have":1,"what":1,"record":1,"records":1,"document":1,"documents":1,"at":1,"from":1,"by":1,"as":1,"it":1,"this":1,"that":1,"our":1,"we":1};
+var W={title:10,term:7,kw:6,fn:3,scope:2,exc:1};
+var DATA=[], BYKEY={}, FNS=[], FNNAME={};
+(function(){
+  var fnSeen={}, termSeen={}, keySeen={};
+  ROWS.forEach(function(o,i){
+    var title=flat(o.title), fn=flat(o.fn), e, fk, tk, k;
+    if(!title||!fn){ return; }
+    e={id:flat(o.id),title:title,fn:fn,term:flat(o.term)||title,scope:clean(o.scope),base:LABELS.indexOf(o.base)>=0?o.base:"",exc:clean(o.exc),
+       ret:clean(o.ret),da:flat(o.da),sched:flat(o.sched),kw:flat(o.kw),status:flat(o.status),order:i};
+    fk=fn.toLowerCase(); if(!fnSeen[fk]){ fnSeen[fk]=fn; FNS.push(fk); FNNAME[fk]=fn; } e.fn=fnSeen[fk]; e.fnKey=fk;
+    tk=fk+"|"+e.term.toLowerCase(); if(!termSeen[tk]){ termSeen[tk]=e.term; } e.term=termSeen[tk]; e.termKey=tk;
+    k=e.id&&!keySeen[e.id]?e.id:"row-"+(i+1); while(keySeen[k]){ k+="x"; } keySeen[k]=1; e.key=k;
+    e._f={title:words(e.title).map(stem),term:words(e.term).map(stem),fn:words(e.fn).map(stem),kw:words(e.kw).map(stem),scope:words(e.scope).map(stem),exc:words(e.exc).map(stem)};
+    e._title=norm(e.title+" "+e.term); e._all=norm([e.title,e.term,e.fn,e.kw,e.scope,e.exc].join(" "));
+    e._kws=e.kw.split(/[;,]/).map(norm).filter(Boolean);
+    DATA.push(e); BYKEY[k]=e;
+  });
+  FNS.sort(function(a,b){ return FNNAME[a].localeCompare(FNNAME[b]); });
+})();
+var FNPOS={}; FNS.forEach(function(k,i){ FNPOS[k]=i; });
+
+var state={q:"",cls:"",fn:"",sel:null,view:"home",cmp:[],picking:false,prev:null,checkOpen:T.checkopen};
+
+function scoreEntry(e,toks,phrase){
+  var total=0, matched=0;
+  toks.forEach(function(t){
+    var best=0, alts=[{s:t.s,syn:false}].concat((SYN[t.raw]||[]).map(function(x){ return {s:stem(x),syn:true}; }));
+    alts.forEach(function(a){
+      var s=a.s, f=a.syn?0.8:1, k, arr, hit, i;
+      for(k in W){ if(W.hasOwnProperty(k)){
+        arr=e._f[k]; hit=0;
+        for(i=0;i<arr.length;i++){ if(arr[i]===s){ hit=1; break; } if(s.length>=3&&arr[i].indexOf(s)===0){ hit=Math.max(hit,0.7); } }
+        if(hit){ best=Math.max(best,W[k]*hit*f); }
+      } }
+    });
+    if(best>0){ matched++; }
+    total+=best;
+  });
+  if(!toks.length){ return 0; }
+  if(matched<toks.length){ total*=(matched/toks.length)*0.5; }
+  if(total>0&&phrase.length>3){
+    if(e._title.indexOf(phrase)>=0){ total+=12; } else if(e._all.indexOf(phrase)>=0){ total+=4; }
+    if(e._kws.indexOf(phrase)>=0){ total+=8; }
+  }
+  return total;
+}
+function byOrder(a,b){ return (FNPOS[a.e.fnKey]-FNPOS[b.e.fnKey])||(a.e.order-b.e.order); }
+function listModel(){
+  var q=state.q.trim(), pool, toks, phrase, scored, main=[], also=[];
+  pool=DATA.filter(function(e){ return !state.cls||e.base===state.cls; });
+  if(!q){
+    main=pool.filter(function(e){ return !state.fn||e.fnKey===state.fn; }).map(function(e){ return {e:e,s:0}; });
+    main.sort(byOrder);
+    return {main:main,also:also};
+  }
+  toks=words(q).filter(function(w){ return !STOP[w]; }).map(function(w){ return {raw:w,s:stem(w)}; });
+  if(!toks.length){ toks=words(q).map(function(w){ return {raw:w,s:stem(w)}; }); }
+  phrase=norm(q);
+  scored=pool.map(function(e){ return {e:e,s:scoreEntry(e,toks,phrase)}; }).filter(function(x){ return x.s>0; });
+  scored.sort(function(a,b){ return (b.s-a.s)||byOrder(a,b); });
+  scored.forEach(function(x){ if(!state.fn||x.e.fnKey===state.fn){ main.push(x); } else { also.push(x); } });
+  return {main:main,also:also};
+}
+function firstResult(){ var m=listModel(); return m.main.length?m.main[0].e:(m.also.length?m.also[0].e:null); }
+
+/* ---------- routine / significant pairs ---------- */
+function variantOf(e){ var t=" "+norm(e.title)+" "; if(t.indexOf(" significant ")>=0){ return "significant"; } if(t.indexOf(" routine ")>=0){ return "routine"; } return ""; }
+function coreWords(e){ return words(e.title).filter(function(w){ return w!=="routine"&&w!=="significant"&&!STOP[w]; }).map(stem); }
+function findPair(e){
+  var v=variantOf(e), want, mine, best=null, bestS=0, cands=[];
+  if(!v){ return null; }
+  want=v==="routine"?"significant":"routine"; mine=coreWords(e);
+  DATA.forEach(function(x){
+    var o, hit=0, s;
+    if(x===e||x.termKey!==e.termKey||variantOf(x)!==want){ return; }
+    cands.push(x); o=coreWords(x);
+    mine.forEach(function(w){ if(o.indexOf(w)>=0){ hit++; } });
+    s=hit/Math.max(1,mine.length,o.length);
+    if(s>bestS){ bestS=s; best=x; }
+  });
+  if(bestS>=0.5){ return best; }
+  return cands.length===1?cands[0]:null;
+}
+
+/* ---------- text formatting ---------- */
+var ABBR={"e.g":1,"i.e":1,"etc":1,"no":1,"mr":1,"ms":1,"mrs":1,"dr":1,"vs":1,"inc":1,"ltd":1,"pty":1,"qld":1,"st":1};
+function unflatten(s){
+  /* Rebuilds lists when the line breaks inside a cell have been lost */
+  var parts=s.split(/\s*\u2022\s*/), lines=[], lead=parts.shift();
+  if(lead){ lines.push(lead); }
+  parts.forEach(function(p){
+    var re=/\.\s+(?=[A-Z])/g, m, cut=-1, before, last;
+    while((m=re.exec(p))){ before=p.slice(0,m.index); last=before.split(/\s+/).pop().toLowerCase(); if(!ABBR[last]){ cut=m.index+1; break; } }
+    if(cut>0){ lines.push("\u2022 "+p.slice(0,cut)); lines.push(""); lines.push(p.slice(cut).replace(/^\s+/,"")); }
+    else if(p){ lines.push("\u2022 "+p); }
+  });
+  return lines.join("\n");
+}
+function inline(s,rich){
+  var m=rich?/^\*\*(OFFICIAL|SENSITIVE|PROTECTED)\*\*$/.exec(s):null, t;
+  if(m){ return "<span class=\"badge b-"+m[1]+"\">"+m[1]+"</span>"; }
+  t=esc(s);
+  if(rich){ t=t.replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>"); }
+  return t;
+}
+function formatText(s,rich){
+  var out=[];
+  s=clean(s); if(!s){ return ""; }
+  if(s.indexOf("\n")<0&&s.indexOf("\u2022")>=0){ s=unflatten(s); }
+  s.split(/\n\s*\n/).forEach(function(b){
+    var list=null, kind="", para=[];
+    function endList(){ if(list){ out.push("<"+kind+">"+list.map(function(x){ return "<li>"+inline(x,rich)+"</li>"; }).join("")+"</"+kind+">"); list=null; } }
+    function endPara(){ if(para.length){ out.push("<p>"+para.join("<br>")+"</p>"); para=[]; } }
+    b.split("\n").forEach(function(l){
+      var mb, mn;
+      l=l.trim(); if(!l){ return; }
+      mb=/^(?:[\u2022\u25aa\u25cf\u00b7]\s*|[-*]\s+)/.exec(l); mn=mb?null:/^\d{1,2}[.)]\s+/.exec(l);
+      if(mb||mn){
+        endPara();
+        if(list&&kind!==(mb?"ul":"ol")){ endList(); }
+        if(!list){ list=[]; kind=mb?"ul":"ol"; }
+        list.push(l.slice((mb||mn)[0].length));
+      } else { endList(); para.push(inline(l,rich)); }
+    });
+    endList(); endPara();
+  });
+  return out.join("");
+}
+
+/* ---------- rendering ---------- */
+function badge(c){ return c?"<span class=\"badge b-"+c+"\">"+c+"</span>":"<span class=\"badge b-NA\">TO BE CONFIRMED</span>"; }
+function sameText(a,b){ return norm(a)===norm(b); }
+function pathOf(e){ return sameText(e.term,e.title)?e.fn:e.fn+" \u203a "+e.term; }
+function hl(text,q){
+  var ws=words(q).filter(function(w){ return w.length>2&&!STOP[w]; }).map(function(w){ return stem(w).replace(/[.*+?^${}()|[\]\\]/g,"\\$&"); }), re, out="", last=0, m;
+  text=String(text==null?"":text);
+  if(!ws.length){ return esc(text); }
+  re=new RegExp("\\b("+ws.join("|")+")","gi");
+  while((m=re.exec(text))){ if(!m[0]){ re.lastIndex++; continue; } out+=esc(text.slice(last,m.index))+"<mark>"+esc(m[0])+"</mark>"; last=m.index+m[0].length; }
+  return out+esc(text.slice(last));
+}
+function snippet(e,q){
+  var src=(e.scope||"").replace(/[\u2022\t]+/g," ").replace(/\s+/g," ").trim(), ws, low, pos=-1, i, st;
+  ws=words(q).filter(function(w){ return w.length>2&&!STOP[w]; }).map(stem);
+  low=src.toLowerCase();
+  for(i=0;i<ws.length&&pos<0;i++){ pos=low.indexOf(ws[i]); }
+  if(pos<0){ return src.slice(0,140); }
+  st=Math.max(0,pos-50); return (st>0?"\u2026":"")+src.slice(st,st+150);
+}
+function contactHtml(){
+  if(!T.nsHead&&!T.nsText&&!T.email){ return ""; }
+  return "<div class=\"contact\">"+(T.nsHead?"<h3>"+esc(T.nsHead)+"</h3>":"")+(T.nsText?"<p>"+esc(T.nsText)+"</p>":"")+emailHtml()+"</div>";
+}
+function emailHtml(){
+  return T.email?"<p class=\"email-row\"><span class=\"email\">"+esc(T.email)+"</span><button type=\"button\" class=\"btn small\" data-act=\"copy-email\">Copy email address</button></p>":"";
+}
+function chromeHtml(){
+  var ph=T.examples.length?"e.g. "+T.examples.slice(0,4).join(", "):"";
+  return "<div class=\"wrap\">"+
+    "<header class=\"top\"><div class=\"brand\"><h1>Records Classification Finder"+(T.pill?" <span class=\"pill\">"+esc(T.pill)+"</span>":"")+"</h1>"+(T.subtitle?"<p>"+esc(T.subtitle)+"</p>":"")+"</div>"+
+    "<div class=\"actions\"><button class=\"btn\" type=\"button\" data-act=\"faq\">Help and FAQs</button><button class=\"btn\" type=\"button\" data-act=\"all\">Browse all</button></div></header>"+
+    "<div class=\"search\" role=\"search\"><label class=\"big\" for=\"q\">"+esc(T.prompt)+"</label>"+
+    "<div class=\"search-row\"><input id=\"q\" type=\"search\" autocomplete=\"off\" placeholder=\""+esc(ph)+"\" aria-describedby=\"qHelp\"><button class=\"btn primary\" type=\"button\" data-act=\"clear\">Clear</button></div>"+
+    "<div class=\"examples\" id=\"qHelp\">"+(T.examples.length?"<span>Try:</span>"+T.examples.map(function(x){ return "<button type=\"button\" class=\"chip\" data-q=\""+esc(x)+"\">"+esc(x)+"</button>"; }).join(""):"")+"</div>"+
+    "<div class=\"filters\"><div><span class=\"sr\" id=\"clsLbl\">Filter by classification</span><div class=\"seg\" role=\"group\" aria-labelledby=\"clsLbl\" id=\"clsSeg\">"+
+    "<button type=\"button\" data-c=\"\" aria-pressed=\"true\">All</button>"+LABELS.map(function(l){ return "<button type=\"button\" data-c=\""+l+"\" aria-pressed=\"false\">"+l+"</button>"; }).join("")+"</div></div>"+
+    "<div><label for=\"fnSel\">Business function</label> <select id=\"fnSel\"><option value=\"\">All business functions</option>"+FNS.map(function(k){ return "<option value=\""+esc(k)+"\">"+esc(FNNAME[k])+"</option>"; }).join("")+"</select></div></div></div>"+
+    "<div class=\"layout\"><div class=\"panel list-panel\"><div class=\"results-head\"><span id=\"count\" aria-live=\"polite\"></span>"+
+    "<button type=\"button\" class=\"btn small narrow-only\" id=\"cmpBack\" data-act=\"cmp-show\" hidden>Back to comparison</button></div><ul id=\"results\"></ul></div>"+
+    "<div class=\"panel detail-panel\"><div id=\"detail\" tabindex=\"-1\"></div></div></div>"+
+    "<div class=\"foot\" id=\"foot\"></div></div>";
+}
+function itemHtml(x,q,grouped){
+  var e=x.e, cur=(state.view==="detail"&&state.sel===e.key)||(state.view==="compare"&&state.cmp.indexOf(e.key)>=0);
+  var path=grouped?(sameText(e.term,e.title)?"":e.term):pathOf(e);
+  return "<li><button type=\"button\" data-key=\""+esc(e.key)+"\""+(cur?" aria-current=\"true\"":"")+">"+
+    "<div class=\"r-title\"><span>"+hl(e.title,q)+"</span>"+badge(e.base)+"</div>"+
+    (path?"<div class=\"r-path\">"+esc(path)+"</div>":"")+
+    (q?"<div class=\"r-snip\">"+hl(snippet(e,q),q)+"</div>":"")+"</button></li>";
+}
+function renderList(){
+  var m=listModel(), ul=$("results"), q=state.q.trim(), n=m.main.length+m.also.length, html="", last=null, fnName=state.fn?FNNAME[state.fn]:"", cnt;
+  if(state.view==="compare"&&state.cmp.length<3){ cnt="Select a record type to add it to the comparison"; }
+  else if(q){ cnt=plural(n,"match").replace("matchs","matches")+" for \u201c"+q+"\u201d"; }
+  else { cnt=plural(n,"record type")+(fnName?" in "+fnName:""); }
+  $("count").textContent=cnt;
+  $("cmpBack").hidden=!(state.view==="compare"&&state.picking);
+  if(!n){
+    ul.innerHTML="<li class=\"empty\">No record types match. Try a different word, remove a filter, or <button type=\"button\" class=\"btn link\" data-act=\"clear\">browse by business function</button>."+
+      "<br><br>Still stuck? Contact the "+esc(T.team)+(T.email?" at "+esc(T.email):"")+".</li>";
+    return;
+  }
+  if(!q){
+    m.main.slice(0,MAXLIST).forEach(function(x){
+      if(!state.fn&&x.e.fnKey!==last){ html+="<li class=\"grp-h\">"+esc(x.e.fn)+"</li>"; last=x.e.fnKey; }
+      html+=itemHtml(x,q,true);
+    });
+    if(state.fn){ html+="<li class=\"list-note\">Can\u2019t see it here? Search above: matches from other business functions are shown too.</li>"; }
+  } else {
+    if(state.fn&&!m.main.length){ html+="<li class=\"list-note\">No matches in "+esc(fnName)+".</li>"; }
+    m.main.slice(0,MAXLIST).forEach(function(x){ html+=itemHtml(x,q,false); });
+    if(m.also.length){
+      html+="<li class=\"also-h\">Also in other business functions</li>";
+      m.also.slice(0,MAXLIST).forEach(function(x){ html+=itemHtml(x,q,false); });
+    }
+  }
+  ul.innerHTML=html;
+}
+function classCard(e){
+  var c=e.base||"NA";
+  return "<div class=\"card class-card c-"+c+"\"><h3>Baseline classification</h3><div class=\"class-big\">"+(e.base||"To be confirmed")+"</div><div class=\"class-sub\">"+
+    esc(e.base?T.meaning[e.base]:"A baseline classification hasn\u2019t been set for this record type yet. Contact the "+T.team+".")+"</div></div>";
+}
+function retBody(e){
+  var lines=(e.ret||"").split("\n").map(flat).filter(Boolean), m=[], main;
+  main=lines.length?lines.map(function(l,i){ return (i?"<div class=\"meta\">or</div>":"")+"<div class=\"ret-big\">"+esc(l)+"</div>"; }).join(""):
+    "<div class=\"ret-big\">To be confirmed</div><div class=\"meta\">A retention period hasn\u2019t been set for this record type yet. Don\u2019t dispose of these records; contact the "+esc(T.team)+".</div>";
+  if(e.sched){ m.push(e.sched==="GRDS"?"General Retention and Disposal Schedule (GRDS)":esc(e.sched)); }
+  if(e.da){ m.push("Disposal authorisation "+esc(e.da)); }
+  return main+(m.length?"<div class=\"meta\">"+m.join(" \u00b7 ")+"</div>":"");
+}
+function checkHtml(){
+  var raise=CHECKS.filter(function(c){ return c.kind==="raise"; }), lower=CHECKS.filter(function(c){ return c.kind==="lower"; });
+  function row(c){ return "<label><input type=\"checkbox\" data-chk=\""+c.i+"\"><span>"+(c.label?"<b>"+esc(c.label)+":</b> ":"")+esc(c.text)+"</span></label>"; }
+  return "<details class=\"check\""+(state.checkOpen?" open":"")+"><summary><span class=\"check-t\">"+esc(T.checkhead)+"</span>"+
+    "<span class=\"check-s\">Tick what applies to see whether your document may need a different classification.</span></summary>"+
+    "<fieldset><legend class=\"sr\">"+esc(T.checkhead)+"</legend>"+
+    (raise.length?"<div class=\"grp\">May need a higher classification</div>"+raise.map(row).join(""):"")+
+    (lower.length?"<div class=\"grp\">May allow a lower classification</div>"+lower.map(row).join(""):"")+
+    "</fieldset><div id=\"checkOut\" aria-live=\"polite\"></div></details>";
+}
+function updateCheck(){
+  var e=BYKEY[state.sel], box=$("checkOut"), raise=[], lower=[], base, lvl, shown, html="", targets, msg, team=esc(T.team);
+  if(!e||!box){ return; }
+  Array.prototype.forEach.call(APP.querySelectorAll("input[data-chk]"),function(x){
+    var c=CHECKS[parseInt(x.getAttribute("data-chk"),10)];
+    if(x.checked&&c){ (c.kind==="raise"?raise:lower).push(c); }
+  });
+  base=e.base; lvl=base; shown=base;
+  raise.forEach(function(c){ if(RANK[c.level]>RANK[lvl]){ lvl=c.level; } });
+  if(!raise.length&&!lower.length){
+    html=base?"Nothing ticked: use the baseline, <strong class=\"cls\">"+base+"</strong>.":"Nothing ticked. This record type has no baseline classification yet, so contact the "+team+".";
+  } else {
+    if(raise.length){
+      if(RANK[lvl]>RANK[base]){ html+="Suggested classification: <strong class=\"cls\">"+lvl+"</strong>, higher than the baseline"+(base?" ("+base+")":"")+" because of what you ticked."; shown=lvl; }
+      else { html+="The baseline, <strong class=\"cls\">"+base+"</strong>, already covers what you ticked."; }
+    }
+    if(lower.length){
+      targets=LABELS.filter(function(l){ return RANK[l]<RANK[base]&&new RegExp("\\b"+l+"\\b").test(e.exc||""); });
+      if(raise.length){ msg="You also ticked something that may allow a lower classification. The content you ticked under \u201cMay need a higher classification\u201d usually still needs protecting, so keep the classification shown here unless that content is removed."; }
+      else if(!base){ msg="This record type has no baseline classification yet, so contact the "+team+"."; }
+      else if(base==="OFFICIAL"){ msg="The baseline is already <strong class=\"cls\">OFFICIAL</strong>, the lowest classification."; }
+      else if(targets.length){ msg="The guidance for this record type says some versions may be <strong class=\"cls\">"+targets.join(" or ")+"</strong>. Read <b>When the classification may change</b> to confirm your document qualifies. Drafts and supporting papers keep their own classification."; shown=targets[0]; }
+      else { msg="The guidance for this record type doesn\u2019t say it can be lowered. Keep the baseline ("+base+") unless the "+team+" advises otherwise."; }
+      html+=(html?"<br><br>":"")+msg;
+    }
+  }
+  if(T.checknote){ html+="<div class=\"meta\">"+esc(T.checknote)+"</div>"; }
+  box.innerHTML=html;
+  box.style.borderColor=shown?"var(--"+CODE[shown]+"-line)":"var(--line)";
+}
+function detailHtml(e){
+  var sib=DATA.filter(function(x){ return x.termKey===e.termKey&&x.key!==e.key; }), pair=findPair(e), h;
+  h="<button type=\"button\" class=\"btn back\" data-act=\"back\">\u2190 Back to results</button>"+
+    "<div class=\"crumbs\"><button type=\"button\" class=\"btn link\" data-fn=\""+esc(e.fnKey)+"\">"+esc(e.fn)+"</button>"+(sameText(e.term,e.title)?"":" \u203a "+esc(e.term))+"</div>"+
+    "<h2>"+esc(e.title)+(/^new\b/i.test(e.status)?" <span class=\"tag\" title=\"This record type is new. Its classification and retention details are still being confirmed.\">Under review</span>":"")+"</h2>";
+  if(pair){ h+="<p class=\"note-line\"><span><b>Routine or significant?</b> There is also a "+(variantOf(pair)==="significant"?"Significant":"Routine")+" version of this record type.</span>"+
+    "<button type=\"button\" class=\"btn small\" data-act=\"cmp-pair\" data-k=\""+esc(pair.key)+"\">Compare them</button></p>"; }
+  h+="<div class=\"cards\">"+classCard(e)+"<div class=\"card\"><h3>How long to keep it</h3>"+retBody(e)+"</div></div>";
+  if(e.exc){ h+="<section class=\"block\"><h3>When the classification may change</h3><div class=\"callout prose\">"+formatText(e.exc)+"</div></section>"; }
+  h+="<section class=\"block\"><h3>What this record type covers</h3><div class=\"prose\">"+(e.scope?formatText(e.scope):"<p class=\"meta\">Scope notes haven\u2019t been written for this record type yet.</p>")+"</div></section>";
+  if(CHECKS.length){ h+="<section class=\"block\">"+checkHtml()+"</section>"; }
+  if(sib.length){ h+="<section class=\"block\"><h3>Other records under "+esc(e.term)+"</h3><div class=\"related\">"+
+    sib.map(function(s){ return "<button type=\"button\" data-key=\""+esc(s.key)+"\">"+esc(s.title)+" "+badge(s.base)+"</button>"; }).join("")+"</div></section>"; }
+  h+="<div class=\"actions\"><button type=\"button\" class=\"btn\" data-act=\"copy\">Copy summary</button>"+
+    (DATA.length>1?"<button type=\"button\" class=\"btn\" data-act=\"cmp-start\">Compare with another record type</button>":"")+"</div>"+
+    "<p class=\"meta\">"+(e.id?"Reference "+esc(e.id):"")+(e.status?(e.id?" \u00b7 ":"")+"Status: "+esc(e.status):"")+"</p>";
+  return h;
+}
+function homeHtml(){
+  var counts={};
+  DATA.forEach(function(e){ counts[e.fnKey]=(counts[e.fnKey]||0)+1; });
+  return "<h2>Find your record type</h2>"+(T.intro?"<p>"+esc(T.intro)+"</p>":"")+
+    "<div class=\"legend\">"+LABELS.map(function(l){ return "<div class=\"card\">"+badge(l)+(T.meaning[l]?"<p>"+esc(T.meaning[l])+"</p>":"")+"</div>"; }).join("")+"</div>"+
+    "<h3>Browse by business function</h3><div class=\"fn-grid\">"+
+    FNS.map(function(k){ return "<button type=\"button\" data-fn=\""+esc(k)+"\"><b>"+esc(FNNAME[k])+"</b><small>"+plural(counts[k],"record type")+"</small></button>"; }).join("")+"</div>"+
+    contactHtml();
+}
+function faqHtml(){
+  return "<p><button type=\"button\" class=\"btn link\" data-act=\"faq-back\">\u2190 Back to the Finder</button></p>"+
+    "<h2>Records Classification Finder: Frequently Asked Questions</h2>"+
+    (T.faqIntro?"<div class=\"prose\">"+formatText(T.faqIntro,true)+"</div>":"")+
+    "<div class=\"faq\">"+FAQ.map(function(f){ return "<details><summary>"+esc(f.q)+"</summary><div class=\"prose\">"+formatText(f.a,true)+"</div></details>"; }).join("")+"</div>"+
+    contactHtml();
+}
+function compareHtml(){
+  var items=state.cmp.map(function(k){ return BYKEY[k]; }).filter(Boolean), n=items.length, h, rows;
+  function differs(fn){ var v=items.map(fn); return n>1&&v.some(function(x){ return x!==v[0]; }); }
+  function band(label,diff){ return "<tr><th class=\"cmp-h\" colspan=\""+n+"\" scope=\"colgroup\">"+label+(diff?"<span class=\"tag\">Differs</span>":"")+"</th></tr>"; }
+  function line(fn){ return "<tr>"+items.map(function(e){ return "<td>"+fn(e)+"</td>"; }).join("")+"</tr>"; }
+  h="<div class=\"cmp-top\"><h2>Compare record types</h2><div class=\"actions\">"+
+    (n<3?"<button type=\"button\" class=\"btn\" data-act=\"cmp-add\">Add another</button>":"")+
+    "<button type=\"button\" class=\"btn\" data-act=\"cmp-close\">Close comparison</button></div></div>"+
+    "<p class=\"meta\">"+(n<3?"Select a record type in the list to add it. You can compare up to 3.":"You are comparing 3 record types, the most that fit side by side.")+"</p>";
+  rows="<thead><tr>"+items.map(function(e){
+    return "<th scope=\"col\">"+esc(e.title)+"<div class=\"cmp-path\">"+esc(pathOf(e))+"</div>"+
+      "<button type=\"button\" class=\"btn small\" data-act=\"cmp-open\" data-k=\""+esc(e.key)+"\">Open</button> "+
+      "<button type=\"button\" class=\"btn small\" data-act=\"cmp-remove\" data-k=\""+esc(e.key)+"\" aria-label=\"Remove "+esc(e.title)+" from the comparison\">Remove</button></th>";
+  }).join("")+"</tr></thead><tbody>"+
+    band("Baseline classification",differs(function(e){ return e.base; }))+
+    line(function(e){ return badge(e.base)+(e.base&&T.meaning[e.base]?"<div class=\"meta\">"+esc(T.meaning[e.base])+"</div>":""); })+
+    band("How long to keep it",differs(function(e){ return flat(e.ret).toLowerCase(); }))+
+    line(retBody)+
+    band("When the classification may change",differs(function(e){ return flat(e.exc); }))+
+    line(function(e){ return e.exc?"<div class=\"prose\">"+formatText(e.exc)+"</div>":"<span class=\"meta\">No exceptions listed.</span>"; })+
+    band("What this record type covers",false)+
+    line(function(e){ return e.scope?"<div class=\"prose\">"+formatText(e.scope)+"</div>":"<span class=\"meta\">Not written yet.</span>"; })+
+    "</tbody>";
+  return h+"<div class=\"cmp-wrap\"><table class=\"cmp\" style=\"--n:"+n+"\">"+rows+"</table></div>";
+}
+function srcHint(code){
+  if(code==="access-denied"){ return "You may not have permission to view the workbook. Ask the "+T.team+" for access."; }
+  if(code==="not-found"){ return "The workbook may have been moved, deleted or replaced, or you may not have permission to view it."; }
+  if(code==="protected"){ return "The workbook has a sensitivity label that encrypts it. This page can only read a workbook whose label does not apply encryption."; }
+  return "Select Refresh content to try again. If it keeps happening, check that the workbook is still in the same library and that the link details in this page are correct.";
+}
+function creditHtml(){
+  /* the "built by" line at the very bottom; set in the finder-credit block near the top of the page file */
+  var c=CREDIT, h;
+  if(!c||!c.text){ return ""; }
+  h="<p class=\"credit\">"+esc(c.text);
+  if(c.linkUrl&&/^https:\/\//.test(c.linkUrl)){ h+=" \u00b7 <a href=\""+esc(c.linkUrl)+"\" target=\"_blank\" rel=\"noopener noreferrer\">"+esc(c.linkText||"Get in touch")+"</a>"; }
+  if(c.email){ h+=" \u00b7 "+esc(c.email); }
+  return h+"</p>";
+}
+function footHtml(){
+  var n=DATA.length, on=SNAP.built?" on "+esc(SNAP.built):"", saved=[], b;
+  if(SRC.live){
+    b="<p><b>Live.</b> Record types are read from the workbook"+(SRC.file?" \u201c"+esc(SRC.file)+"\u201d":"")+" each time this page opens. Changes saved to the workbook appear the next time the page is opened or refreshed.</p>";
+    if(!SRC.parts.check){ saved.push("the content check"); } if(!SRC.parts.faq){ saved.push("the FAQs"); } if(!SRC.parts.text){ saved.push("the page wording"); }
+    if(saved.length){ b+="<p>The copy saved in this page"+on+" is being used for "+esc(saved.join(", "))+", because that sheet could not be read from the workbook. Check that the sheet is still there and that row 1 holds its headings.</p>"; }
+  } else {
+    b="<p><b>Saved copy.</b> This page is showing the copy of the content that was saved in it"+on+".</p>";
+    if(SRC.why==="unlinked"){ b+="<p>The page has not been linked to the workbook yet. To link it, replace the placeholders near the top of the page file with the workbook\u2019s library and file IDs, then upload the page again.</p>"; }
+    else if(SRC.why==="error"){ b+="<p>The workbook could not be loaded"+(SRC.code?" ("+esc(SRC.code)+")":"")+". "+esc(srcHint(SRC.code))+"</p>"+(SRC.msg?"<p class=\"meta\">"+esc(SRC.msg)+"</p>":""); }
+    else if(SRC.why==="layout"){ b+="<p>The workbook was loaded, but its Finder Data sheet could not be read. Check that row 1 still holds the headings, including Record type and Business function.</p>"; }
+    else { b+="<p>Live content from the workbook appears on the published page in SharePoint. It is not available while the page is being edited or previewed, or when this file is opened outside SharePoint.</p>"; }
+  }
+  if(SRC.warn){ b+="<p class=\"meta\">"+esc(SRC.warn)+"</p>"; }
+  b+="<p><button type=\"button\" class=\"btn small\" data-act=\"refresh\">Refresh content</button> <span class=\"meta\">Finder v0.2</span></p>";
+  return "<p>"+plural(n,"record type")+(T.footer?" \u00b7 "+esc(T.footer):"")+"</p>"+
+    "<details class=\"datasrc\"><summary>Content: "+(SRC.live?"live from the workbook":"saved copy"+(SNAP.built?" from "+esc(SNAP.built):""))+"</summary><div class=\"datasrc-body\">"+b+"</div></details>"+creditHtml();
+}
+function renderRight(){
+  var d=$("detail");
+  if(state.view==="detail"&&!BYKEY[state.sel]){ state.view="home"; }
+  if(state.view==="compare"){ state.cmp=state.cmp.filter(function(k){ return !!BYKEY[k]; }); if(!state.cmp.length){ state.view=BYKEY[state.sel]?"detail":"home"; state.picking=false; } }
+  if(state.view!=="compare"){ state.picking=false; }
+  if(state.view==="detail"){ d.innerHTML=detailHtml(BYKEY[state.sel]); updateCheck(); }
+  else if(state.view==="faq"){ d.innerHTML=faqHtml(); }
+  else if(state.view==="compare"){ d.innerHTML=compareHtml(); }
+  else { state.view="home"; d.innerHTML=homeHtml(); }
+  if(state.view!=="home"&&!state.picking){ APP.classList.add("showing-detail"); } else { APP.classList.remove("showing-detail"); }
+}
+function revealCurrent(){
+  /* keeps the selected record type in view in the list, without moving the page */
+  var ul=$("results"), cur, top, bottom;
+  if(state.view!=="detail"||ul.scrollHeight<=ul.clientHeight+2){ return; }
+  cur=ul.querySelector("button[aria-current=\"true\"]"); if(!cur){ return; }
+  top=cur.offsetTop-ul.offsetTop; bottom=top+cur.offsetHeight;
+  if(top<ul.scrollTop+34){ ul.scrollTop=Math.max(0,top-44); }
+  else if(bottom>ul.scrollTop+ul.clientHeight){ ul.scrollTop=bottom-ul.clientHeight+10; }
+}
+function render(){ renderRight(); renderList(); try{ revealCurrent(); }catch(e1){} }
+function focusRight(){
+  var d=$("detail");
+  try{ d.focus({preventScroll:true}); }catch(e1){ try{ d.focus(); }catch(e2){} }
+  try{ if(!wide()){ window.scrollTo(0,0); } else { d.scrollIntoView({block:"nearest"}); } }catch(e3){}
+}
+
+/* ---------- actions ---------- */
+function select(key,focus){
+  if(!BYKEY[key]){ return; }
+  if(state.view==="compare"&&state.cmp.length<3){ if(state.cmp.indexOf(key)<0){ state.cmp.push(key); } state.picking=false; }
+  else { state.view="detail"; state.sel=key; state.cmp=[]; state.picking=false; }
+  render(); if(focus){ focusRight(); }
+}
+function setFn(fk){
+  var first;
+  state.fn=FNNAME[fk]?fk:""; $("fnSel").value=state.fn;
+  if(state.view==="compare"){ renderList(); return; }
+  state.sel=null; state.view="home";
+  first=firstResult();
+  if(state.fn&&first&&wide()){ state.view="detail"; state.sel=first.key; }
+  render();
+}
+function setCls(c){
+  state.cls=LABELS.indexOf(c)>=0?c:"";
+  Array.prototype.forEach.call(APP.querySelectorAll("#clsSeg button"),function(b){ b.setAttribute("aria-pressed",b.getAttribute("data-c")===state.cls?"true":"false"); });
+  renderList();
+}
+function onSearch(v){
+  var first;
+  state.q=String(v||"");
+  if(state.view==="compare"){ renderList(); return; }
+  first=firstResult();
+  if(state.q.trim()&&first&&wide()){ state.view="detail"; state.sel=first.key; } else { state.view="home"; state.sel=null; }
+  render();
+}
+function resetAll(keepCls){
+  $("q").value=""; state.q=""; state.fn=""; $("fnSel").value=""; state.sel=null; state.view="home"; state.cmp=[]; state.picking=false;
+  if(!keepCls){ setCls(""); }
+  render();
+}
+function summaryText(e){
+  return e.title+" ("+pathOf(e)+")\nBaseline classification: "+(e.base||"To be confirmed")+
+    "\nRetention: "+((e.ret||"To be confirmed").replace(/\n+/g," or "))+(e.da?" (Disposal authorisation "+e.da+(e.sched?", "+e.sched:"")+")":"")+
+    (e.id?"\nReference: "+e.id:"");
+}
+function copyText(t,btn){
+  var ok=false, ta=document.createElement("textarea"), label=btn.getAttribute("data-label")||btn.textContent;
+  function done(good){ btn.setAttribute("data-label",label); btn.textContent=good?"Copied":"Copy not available here"; setTimeout(function(){ btn.textContent=label; },1800); }
+  ta.value=t; ta.setAttribute("readonly",""); ta.className="sr";
+  document.body.appendChild(ta);
+  try{ ta.select(); ok=!!document.execCommand("copy"); }catch(e1){ ok=false; }
+  document.body.removeChild(ta);
+  done(ok);
+}
+function act(a,el){
+  var k=el.getAttribute("data-k"), first, p;
+  if(a==="back"){ state.view="home"; state.sel=null; render(); first=APP.querySelector("#results button"); if(first){ try{ first.focus(); }catch(e1){} } }
+  else if(a==="all"){ resetAll(true); }
+  else if(a==="clear"){ resetAll(false); try{ $("q").focus(); }catch(e2){} }
+  else if(a==="faq"){ if(state.view!=="faq"){ state.prev={view:state.view,sel:state.sel,cmp:state.cmp.slice()}; } state.view="faq"; state.picking=false; render(); focusRight(); }
+  else if(a==="faq-back"){ p=state.prev||{view:"home",sel:null,cmp:[]}; state.sel=p.sel; state.cmp=p.cmp||[]; state.view=p.view==="compare"&&state.cmp.length?"compare":(p.view==="detail"?"detail":"home"); render(); }
+  else if(a==="copy"){ if(BYKEY[state.sel]){ copyText(summaryText(BYKEY[state.sel]),el); } }
+  else if(a==="copy-email"){ copyText(T.email,el); }
+  else if(a==="cmp-pair"){
+    state.cmp=[state.sel,k].filter(function(x){ return !!BYKEY[x]; });
+    if(state.cmp.length===2&&variantOf(BYKEY[state.cmp[0]])==="significant"){ state.cmp.reverse(); }
+    state.view="compare"; state.picking=false; render(); focusRight();
+  }
+  else if(a==="cmp-start"){ state.cmp=BYKEY[state.sel]?[state.sel]:[]; state.view="compare"; state.picking=!wide(); render(); if(wide()){ focusRight(); } }
+  else if(a==="cmp-add"){ state.picking=true; render(); if(wide()){ try{ $("q").focus(); }catch(e3){} } }
+  else if(a==="cmp-show"){ state.picking=false; render(); focusRight(); }
+  else if(a==="cmp-remove"){ state.cmp=state.cmp.filter(function(x){ return x!==k; }); render(); }
+  else if(a==="cmp-open"){ if(BYKEY[k]){ state.view="detail"; state.sel=k; state.cmp=[]; state.picking=false; render(); focusRight(); } }
+  else if(a==="cmp-close"){ state.cmp=[]; state.picking=false; state.view=BYKEY[state.sel]?"detail":"home"; render(); }
+  else if(a==="refresh"){ el.textContent="Refreshing\u2026"; try{ window.parent.postMessage({type:"ka-html-viewer-refresh"},"*"); }catch(e4){} }
+}
+function safe(fn){ return function(ev){ try{ return fn.call(this,ev); }catch(err){ try{ if(window.console&&console.warn){ console.warn("Finder:",err); } }catch(e9){} } }; }
+
+/* ---------- start ---------- */
+function start(){
+  var timer=null;
+  APP.innerHTML=chromeHtml();
+  $("foot").innerHTML=footHtml();
+  $("q").addEventListener("input",safe(function(){ var v=this.value; clearTimeout(timer); timer=setTimeout(safe(function(){ onSearch(v); }),120); }));
+  $("q").addEventListener("keydown",safe(function(ev){
+    var first, b;
+    if(ev.key==="Enter"){ clearTimeout(timer); state.q=this.value; first=firstResult(); if(first){ select(first.key,true); } else { renderList(); } }
+    else if(ev.key==="ArrowDown"){ b=APP.querySelector("#results button"); if(b){ ev.preventDefault(); b.focus(); } }
+  }));
+  $("results").addEventListener("keydown",safe(function(ev){
+    var bs=Array.prototype.slice.call(this.querySelectorAll("button[data-key]")), i=bs.indexOf(document.activeElement);
+    if(i<0){ return; }
+    if(ev.key==="ArrowDown"&&i<bs.length-1){ ev.preventDefault(); bs[i+1].focus(); }
+    if(ev.key==="ArrowUp"){ ev.preventDefault(); if(i>0){ bs[i-1].focus(); } else { $("q").focus(); } }
+  }));
+  APP.addEventListener("click",safe(function(ev){
+    var t=ev.target, el, q;
+    if(!t||!t.closest){ return; }
+    if((el=t.closest("[data-key]"))){ select(el.getAttribute("data-key"),true); return; }
+    if((el=t.closest("[data-fn]"))){ setFn(el.getAttribute("data-fn")); return; }
+    if((el=t.closest("[data-q]"))){ q=$("q"); q.value=el.getAttribute("data-q"); clearTimeout(timer); onSearch(q.value); return; }
+    if((el=t.closest("[data-c]"))){ setCls(el.getAttribute("data-c")); return; }
+    if((el=t.closest("[data-act]"))){ act(el.getAttribute("data-act"),el); }
+  }));
+  APP.addEventListener("change",safe(function(ev){
+    var t=ev.target;
+    if(!t){ return; }
+    if(t.id==="fnSel"){ setFn(t.value); }
+    else if(t.getAttribute&&t.getAttribute("data-chk")!=null){ updateCheck(); }
+  }));
+  APP.addEventListener("toggle",safe(function(ev){ var t=ev.target; if(t&&t.classList&&t.classList.contains("check")){ state.checkOpen=!!t.open; } }),true);
+  render();
+}
+try{ start(); }
+catch(err){
+  try{
+    APP.innerHTML="<div class=\"wrap\"><h1>Records Classification Finder</h1><p>The Finder could not start. Refresh the page to try again.</p></div>";
+    if(window.console&&console.warn){ console.warn("Finder:",err); }
+  }catch(e8){}
+}
+})();
+</script>
+</body>
+</html>
